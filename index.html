@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengumuman Kelulusan</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#f5f7fb; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0;}
+    .card {background:white; padding:30px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.1); width:90%; max-width:500px; text-align:center;}
+    input {width:100%; padding:12px; margin:10px 0; border:1px solid #ccc; border-radius:8px;}
+    button {background:#1e88e5; color:white; border:none; padding:12px 20px; border-radius:8px; cursor:pointer; width:100%;}
+    .result {margin-top:20px; padding:15px; border-radius:10px; display:none;}
+    .lulus {background:#e8f5e9; color:#2e7d32;}
+    .error {background:#ffebee; color:#c62828;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Pengumuman Kelulusan Kelas XII</h2>
+    <p>Masukkan Nama dan NISN untuk melihat hasil kelulusan</p>
+    
+    <input type="text" id="nama" placeholder="Masukkan Nama Lengkap">
+    <input type="text" id="nisn" placeholder="Masukkan NISN">
+    <button onclick="cekKelulusan()">Lihat Hasil</button>
+
+    <div id="hasil" class="result"></div>
+  </div>
+
+  <script>
+    const dataSiswa = [
+      { nisn: '0083406131', nama: 'Agatha Fransiska Luruk Bria', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0087842276', nama: 'Agus Kristina Ziliwu', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0071535792', nama: 'Andal Putra Matius Harefa', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0087048349', nama: 'Andrew Sevchenko Sinaga', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0075651199', nama: 'Arzeti Mareta Purba', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0084423990', nama: 'Benjamin Nababan', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0081089341', nama: 'Bintang Samuel Pratama Hutabarat', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0081773661', nama: 'Christine Yohanna br. Sipahutar', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082964849', nama: 'Delfia Novelia Tambunan', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0081060142', nama: 'Dimas Shaputra Hutabarat', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0068599030', nama: 'Ester Linda Diana Zega', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0083604927', nama: 'Frenlin Ananda Manalu', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0088426684', nama: 'Gabrielle Anita Gisela', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0086657504', nama: 'Gerald Nino Halomoan Ginting', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0085300413', nama: 'Gracia Putri Siregar', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088866712', nama: 'Jelina Valishia Hutabarat', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0087192606', nama: 'Jeremi Sihotang', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0082407919', nama: 'Jessica Nathania Gea', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0086917770', nama: 'Joel Hasugian ', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0087206434', nama: 'Lestari Gulo', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082752904', nama: 'Magdalena Sidabutar', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0077871780', nama: 'Manihar Higayo Manurung', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0089530600', nama: 'Max Winner Simatupang', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0085066840', nama: 'Melati Siahaan', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0083126751', nama: 'Obet Reinhard Simanjuntak', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088214351', nama: 'Raja Siahaan', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0097249834', nama: 'Raymon Alexandro Hutasoit', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0081594465', nama: 'Ranger Lemuel Manik', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0078977336', nama: 'Revelita Simanjuntak', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0084268910', nama: 'Ronaldio Pasaribu', status: 'LULUS', pembayaran: 'LUNAS'},
+      { nisn: '0082643300', nama: 'Syenci Amelia Putri S.', status: 'LULUS', pembayaran: 'LUNAS'},
+      { nisn: '0081777884', nama: 'Tiarlin Gracia Simangunsong', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0075051095', nama: 'Timoteus Safriadi Simanjuntak', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0087247637', nama: 'Wahyu Foultak Siahaan', status: 'LULUS' , pembayaran: 'LUNAS'},
+      { nisn: '0079953834', nama: 'Yuli Elfi Ani Nababan', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0087461888', nama: 'Adam Ravael Sinambela', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0089696093', nama: 'Angelica Yosephine Sibarani', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088345649', nama: 'Apriani Zendrato', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0079149895', nama: 'Arios Samuel Pratama Aritonang', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0084270197', nama: 'Ariska Sahyani Br. Bancin', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0083630315', nama: 'Artha', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0078817042', nama: 'Bob Polin Andreas Hutapea', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0077985125', nama: 'Charles Malau', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0083076824', nama: 'Charene Anugrah Teresia Br Situmeang', status: 'LULUS' , pembayaran: 'BELUM'},
+      { nisn: '0094192493', nama: 'Citra Lifina Farasi', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0082365467', nama: 'Franshesco Simanjuntak', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0085016447', nama: 'Gabriel Noventino Simanungkalit', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0082859527', nama: 'Grace Kristy Manalu', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0078463125', nama: 'Hotma Daniel Irenius Samosir', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0089613823', nama: 'Iman Hati Zega', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082256585', nama: 'Jesica Aurelia Natasya Rajagukguk', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0074003710', nama: 'Jesika Bella Siahaan', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0085034064', nama: 'Jessi Elisabeth Manurung', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0077654230', nama: 'Jonatan Rizki Pardamean Siregar', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0082868301', nama: 'Lasmaria Br. Purba', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0076334430', nama: 'Maria Vivi Cristian', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0089606487', nama: 'Mario Simon Richard Siahaan', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088932343', nama: 'Maristiani Pamela Br Pasaribu', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0087197730', nama: 'Reyhan Rafael Sinaga', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0042281565', nama: 'Naomi Oktavia P. Sihombing', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0084411369', nama: 'Natasya Juliani Simbolon', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '00788289240', nama: 'Pedro Lionel Malau', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0087283431', nama: 'Pretty Angraeni Siringo-ringo', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0071107348', nama: 'Rahel Casia Elisabeth Tampubolon', status: 'LULUS' , pembayaran: 'BELUM'},
+      { nisn: '0099573727', nama: 'Rayend Pratama Simbolon', status: 'LULUS' , pembayaran: 'LUNAS'},
+      { nisn: '0088357909', nama: 'Riski Ramadanu', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0071681686', nama: 'Rizky Sapri Sihombing', status: 'LULUS' , pembayaran: 'BELUM'},
+      { nisn: '0087270491', nama: 'Rosa Zefanya Elisabeth Simanjuntak', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0086984988', nama: 'Sella Natasya Br. L. Tobing', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0084216370', nama: 'Tirza Trifena Eoudia Br Ginting', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0081363834', nama: 'Titus Steven Wibowo Nababan', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0071981626', nama: 'Vicky Olivia Manik', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0076707410', nama: 'Angle Oktaviani Br Sembiring', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0083808010', nama: 'Adbel Hokmen Siregar', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0088440950', nama: 'Almika Br Tarigan', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '3092091965', nama: 'Asima Yunaro Manurung', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0083401921', nama: 'Bella Kristin Sipayung', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088849256', nama: 'Christianna Putri Simangunsong', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0067050553', nama: 'Elisabeth Halawa', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088879244', nama: 'Enjel Lina Br. Sebayang', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0089804639', nama: 'Ester Larasati Manurung', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0067511213', nama: 'Ewi Putri Laia', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088310818', nama: 'Gilbert Josua Situmorang', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '00898688642',nama: 'Ingrit Elisabeth Ventura Marpaung', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0088478103', nama: 'Jesika Oktaulina Ambarita', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0083217130', nama: 'Jonatan Ardiansyah Brutu', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0096026364', nama: 'Jonatan Fedric Andromeda Siahaan', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0083301187', nama: 'Julfin Frans Gunawan Gulo', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0089579527', nama: 'Laura Grecia Br. Simarmata', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0081525327', nama: 'Matum Manalu', status: 'LULUS', pembayaran: 'BELUM'},
+      { nisn: '0097117271', nama: 'Miranda', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082626061', nama: 'Moranta Immanuel Septi Randa Samosir', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0076267008', nama: 'Mutiara Siagian', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0089693125', nama: 'Nafila Tawariq L Tobing', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0074537329', nama: 'Naro Pratama Manalu', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0091866933', nama: 'NG. Gizella Jean Wijaya', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0078303320', nama: 'Rahel Sepriani Vania Kristina Sinambela', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0089427782', nama: 'Rasenta Febriani Saragih', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0085087980', nama: 'Ruth Sthevany Hutasoit', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0083658573', nama: 'Sabar Menanti Sitohang', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0087441388', nama: 'Sondang Sialomita Situmorang', status: 'LULUS' , pembayaran: 'BELUM'},
+      { nisn: '0098290574', nama: 'Tamariska S.', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082243550', nama: 'Tigor Sinaga', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0087669402', nama: 'Veronica Fhenesya Zekita Hutagaol', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0083724668', nama: 'Kian Kurniawan', status: 'LULUS' , pembayaran: 'BELUM' },
+      { nisn: '0086963968', nama: 'Agusmawati Waruwu', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0095320752', nama: 'Anggie Tri wuny Hura', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0085827625', nama: 'Ayu Citra Lestari br Manalu', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0081149823', nama: 'Charoline Rahel Br. Butar Butar', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0086538242', nama: 'Eleonora Wulandari Nainggolan', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0089792983', nama: 'Elisabeth Sela Manalu', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0087842278', nama: 'Endang Mutiara Sitio', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0084286637', nama: 'Eva Laura Kasih Simanungkalit', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0074450619', nama: 'Fyola Roma El Tri Ulina Naibaho', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0077558809', nama: 'Gerivai Bonara Naibaho', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0087926097', nama: 'Ivana Felicia Agata br. Purba', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0089192789', nama: 'Jhon Fery Pasaribu', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0081710597', nama: 'Jordan Titus Simatupang', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0071312099', nama: 'Krisdayanto Zendrato', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0076135966', nama: 'Manogi Tua Anggito Tinambunan', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082740444', nama: 'Mei Agnesia Br. Sihombing', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0081414679', nama: 'Moses Berkat Halomoan Pardede', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0078061635', nama: 'Mario Christian Burju Sitanggang', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0086785835', nama: 'Michael Syahputra Aritonang', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0077241610', nama: 'Nayla Lydia Simatupang', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0097428935', nama: 'Naomita Sari Sitompul', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082895544', nama: 'Olivia Petrisia Siregar', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0079346552', nama: 'Oktavia', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0089035634', nama: 'Sagiro Panukkunan Simanungkalit', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0083799172', nama: 'Sandy Riverio Sitompul', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0082760683', nama: 'Sofiana Simanjuntak', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0089361219', nama: 'Tiara Indah Sari Br Silalahi', status: 'LULUS', pembayaran: 'BELUM' },
+      { nisn: '0092802774', nama: 'Toroyo Sihombing', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0085146423', nama: 'Valend Alexsander Rajagukguk', status: 'LULUS', pembayaran: 'LUNAS' },
+      { nisn: '0088836214', nama: 'Yuni Artika Sari Br Nadapdap', status: 'LULUS', pembayaran: 'LUNAS' }
+    ];
+
+    function cekKelulusan() {
+      const namaInput = document.getElementById('nama').value.trim().toLowerCase();
+      const nisnInput = document.getElementById('nisn').value.trim().replace(/^0+/, '');
+      const hasil = document.getElementById('hasil');
+
+      const siswa = dataSiswa.find(s => 
+        s.nisn.replace(/^0+/, '') === nisnInput && 
+        s.nama.trim().toLowerCase() === namaInput
+      );
+
+      if (siswa) {
+        hasil.style.display = 'block';
+
+        if (siswa.pembayaran !== 'LUNAS') {
+          hasil.className = 'result error';
+          hasil.innerHTML = `
+            <h3>${siswa.nama}</h3>
+            <p><strong>Silahkan menghubungi pihak sekolah</strong></p>
+          `;
+        } else {
+          hasil.className = 'result lulus';
+          hasil.innerHTML = `
+            <h3>Selamat ${siswa.nama} 🎉</h3>
+            <p>Status Kelulusan: <strong>${siswa.status}</strong></p>
+          `;
+        }
+
+      } else {
+        hasil.style.display = 'block';
+        hasil.className = 'result error';
+        hasil.innerHTML = '<p>Data tidak ditemukan. Pastikan Nama dan NISN benar.</p>';
+      }
+    }
+  </script>
+</body>
+</html>
